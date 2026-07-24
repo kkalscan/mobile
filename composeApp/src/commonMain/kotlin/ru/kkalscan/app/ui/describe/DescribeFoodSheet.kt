@@ -36,6 +36,7 @@ import ru.kkalscan.app.components.KkalErrorBanner
 import ru.kkalscan.app.components.KkalPrimaryButton
 import ru.kkalscan.app.theme.KkalScanColors
 import ru.kkalscan.app.theme.KkalScanDimens
+import ru.kkalscan.presentation.scan.DescribeErrorBannerPolicy
 import ru.kkalscan.presentation.scan.IScanViewModel
 
 @Composable
@@ -111,9 +112,9 @@ fun DescribeFoodSheet(
                 )
                 Spacer(Modifier.height(12.dp))
 
-                scanState.errorMessage?.let { message ->
+                if (DescribeErrorBannerPolicy.shouldShow(scanState.errorMessage, scanState.limitHit)) {
                     KkalErrorBanner(
-                        message = message,
+                        message = scanState.errorMessage!!,
                         onRetry = { onSubmitDescription(description) },
                     )
                     Spacer(Modifier.height(12.dp))

@@ -203,6 +203,7 @@ fun AppRootContent(
             val stateAfterDescribe = scanViewModel.state.value
             if (stateAfterDescribe.limitHit) {
                 showDescribeFood = false
+                scanViewModel.clearError()
                 screen = AppScreen.Paywall
             }
             ScanAnalytics.reportScanOutcome(
