@@ -47,6 +47,7 @@ import ru.kkalscan.app.theme.KkalScanDimens
 import ru.kkalscan.app.ui.paywall.OfferButtons
 import ru.kkalscan.app.ui.paywall.PromoCodeSection
 import ru.kkalscan.domain.activity.EnergyProfile
+import ru.kkalscan.domain.subscription.ProOfferGate
 import ru.kkalscan.presentation.profile.IProfileViewModel
 import ru.kkalscan.presentation.profile.dailyBmrKcal
 
@@ -64,8 +65,9 @@ fun ProfileScreen(
     var promoInput by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(state.status?.isPro) {
-        if (state.status?.isPro != true) {
+    LaunchedEffect(state.status?.isPro, state.scansLeft) {
+        val isPro = state.status?.isPro == true
+        if (ProOfferGate.showBuyOffers(isPro = isPro, scansLeft = state.scansLeft)) {
             viewModel.loadOffers()
         }
     }
@@ -150,31 +152,43 @@ fun ProfileScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 if (status?.isPro != true) {
-                    KkalTipCard(
-                        number = "",
-                        badgeIcon = Icons.Outlined.Star,
-                        title = "KkalScan Pro",
-                        body = "Безлимитные сканы каждый день и сохранение истории в облаке",
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    PromoCodeSection(
-                        promoInput = promoInput,
-                        onPromoInputChange = {
-                            promoInput = it
-                            viewModel.clearPromoError()
-                        },
-                        applying = state.promoApplying,
-                        error = state.promoError,
-                        boundPromoCode = state.boundPromoCode,
-                        boundDiscountPercent = state.boundDiscountPercent,
-                        onApply = { scope.launch { viewModel.applyPromo(promoInput) } },
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    OfferButtons(
-                        offers = state.offers,
-                        loading = state.offersLoading,
-                        onBuyPro = onBuyPro,
-                    )
+                    val scansLeft = state.scansLeft
+                    val showBuy = ProOfferGate.showBuyOffers(isPro = false, scansLeft = scansLeft)
+                    val showTryFree = ProOfferGate.showTryFreeFirst(isPro = false, scansLeft = scansLeft)
+                    if (showTryFree) {
+                        KkalTipCard(
+                            number = "",
+                            badgeIcon = Icons.Outlined.Star,
+                            title = "Сначала бесплатные сканы",
+                            body = "У вас ещё $scansLeft бесплатных сканов сегодня — добавьте блюдо фото или текстом. Pro понадобится, когда лимит закончится.",
+                        )
+                    } else if (showBuy) {
+                        KkalTipCard(
+                            number = "",
+                            badgeIcon = Icons.Outlined.Star,
+                            title = "KkalScan Pro",
+                            body = "Безлимитные сканы каждый день и сохранение истории в облаке",
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        PromoCodeSection(
+                            promoInput = promoInput,
+                            onPromoInputChange = {
+                                promoInput = it
+                                viewModel.clearPromoError()
+                            },
+                            applying = state.promoApplying,
+                            error = state.promoError,
+                            boundPromoCode = state.boundPromoCode,
+                            boundDiscountPercent = state.boundDiscountPercent,
+                            onApply = { scope.launch { viewModel.applyPromo(promoInput) } },
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        OfferButtons(
+                            offers = state.offers,
+                            loading = state.offersLoading,
+                            onBuyPro = onBuyPro,
+                        )
+                    }
                 }
                 KkalTipCard(
                     number = "",

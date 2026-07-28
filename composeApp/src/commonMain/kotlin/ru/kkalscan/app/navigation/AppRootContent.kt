@@ -36,6 +36,7 @@ import ru.kkalscan.app.platform.rememberPhotoPicker
 import ru.kkalscan.domain.activity.StepSensorOnboardingController
 import ru.kkalscan.domain.activity.createStepSensorOnboardingStorage
 import ru.kkalscan.domain.model.DishPortion
+import ru.kkalscan.domain.subscription.ProOfferContext
 import ru.kkalscan.app.ui.describe.DescribeFoodSheet
 import ru.kkalscan.app.ui.diary.DiaryScreen
 import ru.kkalscan.app.ui.features.FeatureSearchBar
@@ -72,6 +73,7 @@ fun AppRootContent(
     var describeFoodPrefill by rememberSaveable { mutableStateOf("") }
     var showAddWorkoutDialog by rememberSaveable { mutableStateOf(false) }
     var journalScrollAnchor by rememberSaveable { mutableStateOf<String?>(null) }
+    var paywallOfferContext by rememberSaveable { mutableStateOf(ProOfferContext.ScanQuota) }
     val scanState by scanViewModel.state.collectAsState()
     val diaryState by diaryViewModel.state.collectAsState()
     val openProPayment = rememberProPaymentOpener()
@@ -180,6 +182,7 @@ fun AppRootContent(
             scanViewModel.scanPhoto(bytes)
             val stateAfterScan = scanViewModel.state.value
             if (stateAfterScan.limitHit) {
+                paywallOfferContext = ProOfferContext.ScanQuota
                 screen = AppScreen.Paywall
             } else {
                 stateAfterScan.errorMessage?.let { message ->
@@ -204,6 +207,7 @@ fun AppRootContent(
             if (stateAfterDescribe.limitHit) {
                 showDescribeFood = false
                 scanViewModel.clearError()
+                paywallOfferContext = ProOfferContext.ScanQuota
                 screen = AppScreen.Paywall
             }
             ScanAnalytics.reportScanOutcome(
@@ -228,6 +232,9 @@ fun AppRootContent(
         KkalAnalytics.reportAction(AnalyticsEvents.DEEPLINK_OPEN, mapOf("link" to deeplink))
         resolveDeepLinkNavigation(deeplink)?.let { effect ->
             effect.toAppTab()?.let { selectedTab = it }
+            if (effect.screen == ru.kkalscan.navigation.DeepLinkScreen.Paywall) {
+                paywallOfferContext = ProOfferContext.ScanQuota
+            }
             screen = effect.toAppScreen()
             journalScrollAnchor = effect.journalScrollAnchor
             if (effect.openDescribeFood) openDescribeFood("")
@@ -382,12 +389,18 @@ fun AppRootContent(
                         KkalAnalytics.reportAction(AnalyticsEvents.DIETITIAN_INSIGHT_CLICK)
                         scope.launch {
                             when (journalViewModel.requestDietitianInsight()) {
-                                InsightRequestResult.NeedPro -> screen = AppScreen.Paywall
+                                InsightRequestResult.NeedPro -> {
+                                    paywallOfferContext = ProOfferContext.ProFeature
+                                    screen = AppScreen.Paywall
+                                }
                                 else -> Unit
                             }
                         }
                     },
-                    onNeedPro = { screen = AppScreen.Paywall },
+                    onNeedPro = {
+                        paywallOfferContext = ProOfferContext.ProFeature
+                        screen = AppScreen.Paywall
+                    },
                     onDismissInsight = { journalViewModel.clearInsight() },
                 )
             }
@@ -431,8 +444,9 @@ fun AppRootContent(
                 MaestroScreenHook("paywall-screen")
                 PaywallScreen(
                     viewModel = profileViewModel,
-                    scansLeft = scanState.scansLeft,
+                    scansLeft = scanState.scansLeft ?: profileViewModel.state.value.scansLeft,
                     onBuyPro = startProPayment,
+                    offerContext = paywallOfferContext,
                     onBack = {
                         KkalAnalytics.reportAction(AnalyticsEvents.PAYWALL_BACK)
                         selectedTab = AppTab.Today
