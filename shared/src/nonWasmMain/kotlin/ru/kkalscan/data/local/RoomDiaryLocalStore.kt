@@ -6,14 +6,6 @@ import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import ru.kkalscan.domain.model.DiaryDay
 
-internal object DiaryLocalJson {
-    val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        encodeDefaults = true
-    }
-}
-
 class RoomDiaryLocalStore(
     private val dao: DiaryDao,
     private val json: Json = DiaryLocalJson.json,

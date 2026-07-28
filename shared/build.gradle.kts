@@ -22,6 +22,20 @@ kotlin {
     }
 
     sourceSets {
+        val nonWasmMain by creating {
+            dependsOn(commonMain.get())
+            dependencies {
+                // Room is Android/JVM only; wasm keeps InMemory* stores.
+                implementation(libs.androidx.room3.runtime)
+            }
+        }
+        androidMain {
+            dependsOn(nonWasmMain)
+        }
+        jvmMain {
+            dependsOn(nonWasmMain)
+        }
+
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
@@ -31,7 +45,6 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ktor.client.logging)
             implementation(libs.decompose)
-            implementation(libs.androidx.room3.runtime)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -62,7 +75,6 @@ kotlin {
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
     add("kspJvm", libs.androidx.room3.compiler)
-    add("kspWasmJs", libs.androidx.room3.compiler)
 }
 
 room3 {
