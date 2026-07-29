@@ -86,9 +86,17 @@ data class ScanBonusResult(
 )
 
 @Serializable
+data class Encouragement(
+    val mood: String,
+    val text: String,
+    val source: String? = null,
+)
+
+@Serializable
 data class CreateDiaryEntryResponse(
     val entry: DiaryEntry,
     @SerialName("scans_left") val scansLeft: Int? = null,
+    val encouragement: Encouragement? = null,
 )
 
 @Serializable

@@ -148,13 +148,19 @@ class ScanViewModel(
         }
         val scanId = result.scanId
         val mealType = _state.value.selectedMealType
-        _state.update { it.copy(isSaving = true, saveSuccess = false, errorMessage = null) }
+        _state.update { it.copy(isSaving = true, saveSuccess = false, errorMessage = null, encouragementText = null, encouragementMood = null) }
         kkalLog("Diary", "add scanId=${scanId.take(8)}… meal=$mealType dishes=${result.dishes.size}")
         return runCatching { diaryRepository.addFromScan(scanId, mealType, result.dishes) }
-            .onSuccess { day ->
-                kkalLog("Diary", "added entries=${day.entries.size} totalKcal=${day.totalKcal}")
+            .onSuccess { added ->
+                kkalLog("Diary", "added entries=${added.day.entries.size} totalKcal=${added.day.totalKcal}")
                 firstLogTracker.onFoodOrWorkoutLogged()
-                _state.update { it.copy(saveSuccess = true) }
+                _state.update {
+                    it.copy(
+                        saveSuccess = true,
+                        encouragementText = added.encouragement?.text,
+                        encouragementMood = added.encouragement?.mood,
+                    )
+                }
             }
             .map { }
             .onFailure { e ->

@@ -21,6 +21,9 @@ data class ScanUiState(
     val errorMessage: String? = null,
     val limitHit: Boolean = false,
     val scansLeft: Int? = null,
+    /** Phrase from backend after successful add-to-diary; null if absent. */
+    val encouragementText: String? = null,
+    val encouragementMood: String? = null,
 )
 
 interface IScanViewModel {

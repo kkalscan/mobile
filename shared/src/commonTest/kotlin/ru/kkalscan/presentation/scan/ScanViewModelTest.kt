@@ -75,6 +75,24 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun addToDiary_exposesEncouragementInState() = runTest(dispatcher) {
+        val today = TestApiFixtures.TODAY
+        val storage = InMemoryDeviceIdStorage().apply { setDeviceId(TestApiFixtures.DEVICE_ID) }
+        val api = StatefulDiaryApi(diaryDate = today)
+        val diaryRepo = DiaryRepository(api, storage, todayProvider = { today })
+        val vm = ScanViewModel(ScanRepository(api, storage), diaryRepo, this)
+
+        vm.describeText("тарелка борща")
+        advanceUntilIdle()
+        vm.addToDiary().isSuccess shouldBe true
+        advanceUntilIdle()
+
+        vm.state.value.saveSuccess shouldBe true
+        vm.state.value.encouragementText shouldBe "Записал — уже победа."
+        vm.state.value.encouragementMood shouldBe "good"
+    }
+
+    @Test
     fun adjustDishGrams_updatesTotals() = runTest(dispatcher) {
         val storage = InMemoryDeviceIdStorage().apply { setDeviceId(TestApiFixtures.DEVICE_ID) }
         val vm = ScanViewModel(

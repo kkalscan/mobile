@@ -13,6 +13,7 @@ import ru.kkalscan.domain.model.CreateWorkoutResponse
 import ru.kkalscan.domain.model.DiaryDay
 import ru.kkalscan.domain.model.DiaryEntry
 import ru.kkalscan.domain.model.Dish
+import ru.kkalscan.domain.model.Encouragement
 import ru.kkalscan.domain.model.MealType
 import ru.kkalscan.domain.model.ProSubscriptionStart
 import ru.kkalscan.domain.model.PromoApplyResult
@@ -194,7 +195,15 @@ class StatefulDiaryApi(
         )
         entriesByKey.computeIfAbsent(key(deviceId, date)) { mutableListOf() }.add(entry)
         val left = (3 - entriesByKey[key(deviceId, date)]!!.size).coerceAtLeast(0)
-        return CreateDiaryEntryResponse(entry = entry, scansLeft = left)
+        return CreateDiaryEntryResponse(
+            entry = entry,
+            scansLeft = left,
+            encouragement = Encouragement(
+                mood = "good",
+                text = "Записал — уже победа.",
+                source = "rules",
+            ),
+        )
     }
 
     override suspend fun deleteDiaryEntry(deviceId: String, entryId: String) {

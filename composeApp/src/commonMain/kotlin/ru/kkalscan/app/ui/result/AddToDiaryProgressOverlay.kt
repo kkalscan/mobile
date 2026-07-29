@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,12 +28,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ru.kkalscan.app.theme.KkalScanColors
 
 @Composable
 fun AddToDiaryProgressOverlay(
     success: Boolean,
+    encouragementText: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val checkScale by animateFloatAsState(
@@ -87,9 +88,11 @@ fun AddToDiaryProgressOverlay(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Обновляем статистику…",
+                    encouragementText?.takeIf { it.isNotBlank() } ?: "Обновляем статистику…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = KkalScanColors.OnSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("add-to-diary-encouragement"),
                 )
             } else {
                 CircularProgressIndicator(

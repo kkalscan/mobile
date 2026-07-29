@@ -206,6 +206,7 @@ fun AddToDiaryDialog(
                 if (state.isSaving) {
                     AddToDiaryProgressOverlay(
                         success = state.saveSuccess,
+                        encouragementText = state.encouragementText,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -214,7 +215,7 @@ fun AddToDiaryDialog(
     }
 }
 
-private const val SUCCESS_DISMISS_MS = 950L
+private const val SUCCESS_DISMISS_MS = 1800L
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

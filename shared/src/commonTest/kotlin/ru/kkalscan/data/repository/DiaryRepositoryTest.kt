@@ -31,8 +31,23 @@ class DiaryRepositoryTest {
     @Test
     fun addFromScan_refreshesDiary() = runTest {
         val dishes = listOf(Dish("Тест", 200, 350, 15.0, 10.0, 40.0))
-        val day = repository.addFromScan("scan-id", MealType.lunch, dishes)
-        day.entries.isNotEmpty() shouldBe true
+        val result = repository.addFromScan("scan-id", MealType.lunch, dishes)
+        result.day.entries.isNotEmpty() shouldBe true
+    }
+
+    @Test
+    fun addFromScan_returnsEncouragementFromApi() = runTest {
+        val today = TestApiFixtures.TODAY
+        val storage = InMemoryDeviceIdStorage().apply { setDeviceId(TestApiFixtures.DEVICE_ID) }
+        val api = StatefulDiaryApi(diaryDate = today)
+        val repo = DiaryRepository(api, storage, todayProvider = { today })
+        val dishes = listOf(Dish("Салат", 250, 120, 8.0, 4.0, 12.0, fiber = 9.0))
+
+        val result = repo.addFromScan("scan-id", MealType.lunch, dishes)
+
+        result.encouragement!!.mood shouldBe "good"
+        result.encouragement!!.text shouldBe "Записал — уже победа."
+        result.day.entries.isNotEmpty() shouldBe true
     }
 
     @Test

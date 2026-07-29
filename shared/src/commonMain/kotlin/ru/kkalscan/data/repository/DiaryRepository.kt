@@ -15,11 +15,17 @@ import ru.kkalscan.data.storage.IDeviceIdStorage
 import ru.kkalscan.domain.activity.ActivitySource
 import ru.kkalscan.domain.model.DiaryDay
 import ru.kkalscan.domain.model.Dish
+import ru.kkalscan.domain.model.Encouragement
 import ru.kkalscan.domain.model.MealType
 import ru.kkalscan.domain.model.WorkoutParseResult
 import ru.kkalscan.stats.WeekDates
 import ru.kkalscan.util.kkalLog
 import ru.kkalscan.util.maskDeviceId
+
+data class AddDiaryResult(
+    val day: DiaryDay,
+    val encouragement: Encouragement? = null,
+)
 
 interface IDiaryRepository {
     /** Current calendar date in ISO (yyyy-MM-dd), re-read from the clock on every call. */
@@ -32,8 +38,8 @@ interface IDiaryRepository {
     suspend fun getToday(timezoneOffsetMinutes: Int = currentTimezoneOffsetMinutes()): DiaryDay
     suspend fun getDay(date: String, timezoneOffsetMinutes: Int = currentTimezoneOffsetMinutes()): DiaryDay
     suspend fun getWeek(weekStartIso: String, timezoneOffsetMinutes: Int = currentTimezoneOffsetMinutes()): List<DiaryDay>
-    suspend fun addFromScan(scanId: String, mealType: MealType, dishes: List<Dish>): DiaryDay
-    suspend fun addFromDishes(dishes: List<Dish>, mealType: MealType): DiaryDay
+    suspend fun addFromScan(scanId: String, mealType: MealType, dishes: List<Dish>): AddDiaryResult
+    suspend fun addFromDishes(dishes: List<Dish>, mealType: MealType): AddDiaryResult
     suspend fun addWorkout(name: String, kcal: Int): DiaryDay
     suspend fun syncActivity(steps: Int, kcal: Int, source: ActivitySource): DiaryDay
     suspend fun parseWorkout(description: String): WorkoutParseResult
@@ -99,16 +105,18 @@ class DiaryRepository(
             }.map { it.await() }
         }
 
-    override suspend fun addFromScan(scanId: String, mealType: MealType, dishes: List<Dish>): DiaryDay {
+    override suspend fun addFromScan(scanId: String, mealType: MealType, dishes: List<Dish>): AddDiaryResult {
         val deviceId = deviceIdStorage.getDeviceId()
-        api.addDiaryEntry(deviceId, mealType, scanId, dishes)
-        return refreshDayFromNetwork(todayProvider(), currentTimezoneOffsetMinutes())
+        val created = api.addDiaryEntry(deviceId, mealType, scanId, dishes)
+        val day = refreshDayFromNetwork(todayProvider(), currentTimezoneOffsetMinutes())
+        return AddDiaryResult(day = day, encouragement = created.encouragement)
     }
 
-    override suspend fun addFromDishes(dishes: List<Dish>, mealType: MealType): DiaryDay {
+    override suspend fun addFromDishes(dishes: List<Dish>, mealType: MealType): AddDiaryResult {
         val deviceId = deviceIdStorage.getDeviceId()
-        api.addDiaryEntry(deviceId, mealType, scanId = null, dishes = dishes)
-        return refreshDayFromNetwork(todayProvider(), currentTimezoneOffsetMinutes())
+        val created = api.addDiaryEntry(deviceId, mealType, scanId = null, dishes = dishes)
+        val day = refreshDayFromNetwork(todayProvider(), currentTimezoneOffsetMinutes())
+        return AddDiaryResult(day = day, encouragement = created.encouragement)
     }
 
     override suspend fun deleteEntry(entryId: String) {
