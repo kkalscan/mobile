@@ -280,17 +280,6 @@ fun KkalBottomBar(
                         },
                     )
                     DiaryFabAction(
-                        testTag = "diary-fab-add-workout",
-                        contentDescription = "Добавить тренировку",
-                        icon = Icons.Outlined.FitnessCenter,
-                        onClick = {
-                            if (!actionLoading) {
-                                isFabExpanded = false
-                                onAddWorkoutClick()
-                            }
-                        },
-                    )
-                    DiaryFabAction(
                         testTag = "diary-fab-scan-photo",
                         contentDescription = "Скан фото",
                         icon = Icons.Outlined.CameraAlt,
@@ -300,6 +289,32 @@ fun KkalBottomBar(
                                 onScanClick()
                             }
                         },
+                    )
+                }
+            }
+
+            Surface(
+                onClick = {
+                    if (!actionLoading) {
+                        onAddWorkoutClick()
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = KkalScanDimens.fabStartPadding)
+                    .offset(y = -KkalScanDimens.fabFloatOffset)
+                    .size(KkalScanDimens.fabSize)
+                    .testTag("diary-fab-add-workout")
+                    .shadow(12.dp, CircleShape, ambientColor = KkalScanColors.Primary.copy(0.35f)),
+                shape = CircleShape,
+                color = KkalScanColors.Primary,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.FitnessCenter,
+                        contentDescription = "Добавить тренировку",
+                        tint = KkalScanColors.OnPrimary,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }

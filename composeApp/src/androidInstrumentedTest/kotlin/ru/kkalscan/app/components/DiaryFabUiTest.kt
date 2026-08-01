@@ -20,7 +20,7 @@ class DiaryFabUiTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun mainFab_onTodayTab_expandsToThreeActions_thenCollapses() {
+    fun mainFab_onTodayTab_expandsToFoodActions_thenCollapses() {
         composeTestRule.setContent {
             KkalScanTheme {
                 KkalBottomBar(
@@ -34,28 +34,28 @@ class DiaryFabUiTest {
         }
 
         composeTestRule.onAllNodesWithTag("diary-fab-describe-food").assertCountEquals(0)
-        composeTestRule.onAllNodesWithTag("diary-fab-add-workout").assertCountEquals(0)
         composeTestRule.onAllNodesWithTag("diary-fab-scan-photo").assertCountEquals(0)
+        composeTestRule.onNodeWithTag("diary-fab-add-workout").assertIsDisplayed()
         composeTestRule.onAllNodesWithTag("diary-main-fab").assertCountEquals(1)
 
         composeTestRule.onNodeWithTag("diary-main-fab").performClick()
         composeTestRule.waitForFabActions(visible = true)
 
         composeTestRule.onNodeWithTag("diary-fab-describe-food").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("diary-fab-add-workout").assertIsDisplayed()
         composeTestRule.onNodeWithTag("diary-fab-scan-photo").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("diary-fab-add-workout").assertIsDisplayed()
         composeTestRule.onAllNodesWithTag("diary-main-fab").assertCountEquals(1)
 
         composeTestRule.onNodeWithTag("diary-main-fab").performClick()
         composeTestRule.waitForFabActions(visible = false)
 
         composeTestRule.onAllNodesWithTag("diary-fab-describe-food").assertCountEquals(0)
-        composeTestRule.onAllNodesWithTag("diary-fab-add-workout").assertCountEquals(0)
         composeTestRule.onAllNodesWithTag("diary-fab-scan-photo").assertCountEquals(0)
+        composeTestRule.onNodeWithTag("diary-fab-add-workout").assertIsDisplayed()
     }
 
     @Test
-    fun collapsedState_hasExactlyOneMainFab_notLegacyDualLayout() {
+    fun collapsedState_showsMainFabAndWorkoutFab() {
         composeTestRule.setContent {
             KkalScanTheme {
                 KkalBottomBar(
@@ -69,9 +69,28 @@ class DiaryFabUiTest {
         }
 
         composeTestRule.onAllNodesWithTag("diary-main-fab").assertCountEquals(1)
+        composeTestRule.onNodeWithTag("diary-fab-add-workout").assertIsDisplayed()
         composeTestRule.onAllNodesWithTag("diary-fab-describe-food").assertCountEquals(0)
-        composeTestRule.onAllNodesWithTag("diary-fab-add-workout").assertCountEquals(0)
         composeTestRule.onAllNodesWithTag("diary-fab-scan-photo").assertCountEquals(0)
+    }
+
+    @Test
+    fun workoutFab_invokesOnAddWorkoutClick() {
+        var workoutClicked = false
+        composeTestRule.setContent {
+            KkalScanTheme {
+                KkalBottomBar(
+                    selectedTab = AppTab.Today,
+                    onTabSelected = {},
+                    onDescribeClick = {},
+                    onAddWorkoutClick = { workoutClicked = true },
+                    onScanClick = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("diary-fab-add-workout").performClick()
+        assert(workoutClicked)
     }
 
     @Test
@@ -96,7 +115,7 @@ class DiaryFabUiTest {
     }
 
     @Test
-    fun mainFab_hiddenOnJournalTab() {
+    fun fabs_hiddenOnJournalTab() {
         composeTestRule.setContent {
             KkalScanTheme {
                 KkalBottomBar(
@@ -110,6 +129,7 @@ class DiaryFabUiTest {
         }
 
         composeTestRule.onAllNodesWithTag("diary-main-fab").assertCountEquals(0)
+        composeTestRule.onAllNodesWithTag("diary-fab-add-workout").assertCountEquals(0)
     }
 
     private fun ComposeContentTestRule.waitForFabActions(visible: Boolean) {

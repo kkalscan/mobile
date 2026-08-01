@@ -14,9 +14,9 @@ url: http://localhost:8080/?fake=1
 - tapOn:
     id: "maestro-tap-main-fab"
 - extendedWaitUntil:
-    visible: "diary-fab-actions-3"
+    visible: "diary-fab-actions-2"
     timeout: 30000
-- assertVisible: "diary-fab-actions-3"
+- assertVisible: "diary-fab-actions-2"
 - assertVisible: "diary-fab-main-count-1"
 - tapOn:
     id: "maestro-tap-main-fab"

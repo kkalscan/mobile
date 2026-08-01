@@ -16,7 +16,6 @@ class FabActionOverlayLayoutTest {
         )
         assertEquals(
             listOf(
-                FabActionSlot(190.0, 136.0),
                 FabActionSlot(254.0, 136.0),
                 FabActionSlot(318.0, 136.0),
             ),

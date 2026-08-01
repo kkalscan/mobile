@@ -24,7 +24,7 @@ actual fun MaestroFabScanBridge(onFakeScanPhoto: () -> Unit) {
         tapScanBtn?.addEventListener("click", tapScanHandler)
 
         val resizeHandler: (Event) -> Unit = {
-            if (document.getElementById("maestro-fab-actions-hook")?.textContent == "diary-fab-actions-3") {
+            if (document.getElementById("maestro-fab-actions-hook")?.textContent == "diary-fab-actions-2") {
                 positionFabScanOverlay()
             }
         }
@@ -56,7 +56,7 @@ internal fun positionFabScanOverlay() {
         mainFabTop = rect.top,
         mainFabWidth = rect.width,
     )
-    val scan = slots[2]
+    val scan = slots[1]
     positionFabScanTapTarget(scanLabel, scan.leftPx, scan.topPx)
     positionFabScanTapTarget(tapScanBtn, scan.leftPx, scan.topPx)
 }
