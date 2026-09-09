@@ -171,7 +171,11 @@ fun AppRootContent(
                     scanViewModel.onProActivated()
                     screen = AppScreen.Diary
                     selectedTab = AppTab.Today
+                } else {
+                    showToast("Не удалось открыть оплату. Попробуйте ещё раз.")
                 }
+            }.onFailure { e ->
+                showToast(e.message?.takeIf { it.isNotBlank() } ?: "Не удалось открыть оплату")
             }
         }
     }
