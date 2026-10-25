@@ -13,7 +13,7 @@ class PermissionsRationaleActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://kkalscan.ru/privacy")),
+            Intent(Intent.ACTION_VIEW, Uri.parse("http://kkalscan.antonbutov.com:8080/privacy")),
         )
         finish()
     }

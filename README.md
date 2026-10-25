@@ -7,11 +7,11 @@ MVP: калории по фото + дневник на сервере. Market t
 | Параметр | Значение |
 |----------|----------|
 | Бренд | **KkalScan** / **КкалСкан** |
-| API | `http://91.207.75.72:8080/api/v1/` (DNS отложен) |
+| API | `http://kkalscan.antonbutov.com:8080/api/v1/` |
 | Платформа | Android, RuStore |
 | Оплата Pro | Точка API — **после HTTPS**; пока тест по IP `/pay` |
-| Монетизация free | Rewarded video (Яндекс) + Pro 199 ₽/мес |
-| Backend | Docker `kkalscan-api` на `91.207.75.72:8080` |
+| Монетизация free | Rewarded video (Яндекс) + Pro 300 ₽/мес |
+| Backend | Docker `kkalscan-api` на `kkalscan.antonbutov.com:8080` |
 
 ## Документация
 
