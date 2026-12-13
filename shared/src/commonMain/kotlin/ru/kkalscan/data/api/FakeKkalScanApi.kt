@@ -270,7 +270,7 @@ class FakeKkalScanApi(
                 fakeOffer(
                     tariff = "pro_monthly_199",
                     title = "KkalScan Pro — месяц",
-                    priceRub = 200,
+                    priceRub = 700,
                     discount = discount,
                     promoCode = bound?.promoCode,
                 ),

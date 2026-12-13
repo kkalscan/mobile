@@ -256,7 +256,7 @@ class StatefulDiaryApi(
         val discount = bound?.discountPercent ?: 0
         return SubscriptionOffers(
             offers = listOf(
-                offer("pro_monthly_199", "KkalScan Pro — месяц", 200, discount, bound?.promoCode),
+                offer("pro_monthly_199", "KkalScan Pro — месяц", 700, discount, bound?.promoCode),
                 offer("pro_lifetime_5000", "KkalScan Pro — навсегда", 5000, discount, bound?.promoCode),
             ),
         )

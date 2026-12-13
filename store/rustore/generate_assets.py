@@ -411,7 +411,7 @@ def ui_limit() -> Image.Image:
     rounded_rect(d, (40, 880, 800, 980), 999, LEMON)
     d.text((210, 915), "Смотреть рекламу (+2)", fill=INK, font=load_font(30, bold=True))
     rounded_rect(d, (40, 1010, 800, 1110), 999, PRO)
-    d.text((220, 1045), "KkalScan Pro — 199 ₽/мес", fill=WHITE, font=load_font(30, bold=True))
+    d.text((220, 1045), "KkalScan Pro — 700 ₽/мес", fill=WHITE, font=load_font(30, bold=True))
     return ui
 
 

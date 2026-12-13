@@ -10,7 +10,7 @@ MVP: калории по фото + дневник на сервере. Market t
 | API | `http://kkalscan.antonbutov.com:8080/api/v1/` |
 | Платформа | Android, RuStore |
 | Оплата Pro | Точка API — **после HTTPS**; пока тест по IP `/pay` |
-| Монетизация free | Rewarded video (Яндекс) + Pro 300 ₽/мес |
+| Монетизация free | Rewarded video (Яндекс) + Pro 700 ₽/мес |
 | Backend | Docker `kkalscan-api` на `kkalscan.antonbutov.com:8080` |
 
 ## Документация
